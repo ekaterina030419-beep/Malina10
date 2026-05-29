@@ -1,0 +1,210 @@
+I have updated your test-drive tool with the requested design refinements. I've ensured all headers use the "manzhet" color, standardized the button styling for consistency, and added a visual percentage calculation animation that runs before the final results page appears.
+
+Generating slides ...
+
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тест-драйв участка | Малина Гарден</title>
+    <style>
+        :root {
+            --color-manzhet: #78a890; 
+            --bg-dark: #0a2f24;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            /* Tree silhouette pattern */
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255,255,255,0.1) 1px, transparent 1px),
+                radial-gradient(circle at 80% 60%, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 100px 100px;
+            color: var(--white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--glass);
+            padding: 40px;
+            border-radius: 24px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1, h2 { color: var(--color-manzhet); margin-bottom: 20px; }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #78a890, #c8e0d5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        /* Buttons */
+        .btn-manzhet {
+            background-color: var(--color-manzhet);
+            color: var(--white);
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: transform 0.2s, background 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-manzhet:hover { transform: scale(1.05); background-color: #659a7f; }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--color-manzhet);
+            color: var(--white);
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .option:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .comment-box {
+            background: rgba(120, 168, 144, 0.2);
+            border: 1px solid var(--color-manzhet);
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .hidden { display: none; }
+
+        #progress-container {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--color-manzhet);
+            margin: 40px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app" class="container">
+    <!-- Page 1 -->
+    <div id="page0">
+        <h1>Малина Гарден</h1>
+        <p>студия ландшафтного дизайна</p>
+        <h2 class="gradient-text">Готовы ли вы создать сад своими руками?</h2>
+        <p>Планируете благоустроить свой участок? Современный ландшафт — это скрытая инженерия.</p>
+        <p>Ответьте на 5 вопросов и узнайте, готовы ли вы пройти этот путь самостоятельно!</p>
+        <button class="btn-manzhet" onclick="nextPage(1)">НАЧАТЬ ТЕСТ-ДРАЙВ</button>
+    </div>
+
+    <!-- Questions Area -->
+    <div id="questions"></div>
+
+    <!-- Calc Page -->
+    <div id="calc-page" class="hidden">
+        <h2>Анализируем ответы...</h2>
+        <div id="progress-container">0%</div>
+    </div>
+
+    <!-- Final Page -->
+    <div id="final" class="hidden">
+        <h2 style="color: var(--color-manzhet)">Ваш результат</h2>
+        <p>Риск ошибок высок. Самостоятельный ландшафтный дизайн часто приводит к убыткам: растения не приживаются, пространство используется нерационально.</p>
+        <p>Хватит гадать и рисковать бюджетом! Спланируйте свой идеальный участок без лишних трат и ошибок.</p>
+        
+        <a href="https://t.me/Gorbunova_Nadezhda" class="btn-manzhet">Записаться на консультацию</a><br>
+        <a href="https://t.me/malina_ld" class="btn-manzhet btn-outline" style="margin-top:15px;">Подписаться на канал</a>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Знаете ли вы тип почвы, уровень грунтовых вод и как отвести воду после ливней?", opts: ["Да, есть геология и план водоотвода", "Примерно понимаю, где лужи - прокопаю дренаж", "Вода сама впитается, земля визуально ровная"] },
+        { q: "Что важнее всего при проектировании автополива на участке?", opts: ["Купить мощный насос", "Разложить дождеватели красиво", "Рассчитать расход воды, давление и зоны", "Установить таймер"] },
+        { q: "Как планируете подбирать растения для участка?", opts: ["Учту инсоляцию и кислотность", "Куплю в питомнике то, что красиво цветет", "Посажу то, что посоветовали соседи"] },
+        { q: "Кто будет делать физическую работу?", opts: ["Сам в сапогах", "Найму разнорабочих", "Делегирую профессионалам"] },
+        { q: "Ваша главная цель?", opts: ["Сэкономить", "Красивую картинку быстро", "Статусное пространство"] }
+    ];
+
+    function nextPage(id) {
+        document.getElementById('page0').classList.add('hidden');
+        if (id <= questions.length) {
+            renderQuestion(id - 1);
+        } else {
+            showCalc();
+        }
+    }
+
+    function renderQuestion(idx) {
+        const container = document.getElementById('questions');
+        container.classList.remove('hidden');
+        container.innerHTML = `
+            <h2>Вопрос ${idx + 1}/5</h2>
+            <p>${questions[idx].q}</p>
+            ${questions[idx].opts.map((o) => `<div class="option" onclick="showComment(${idx})">${o}</div>`).join('')}
+        `;
+    }
+
+    function showComment(idx) {
+        const container = document.getElementById('questions');
+        container.innerHTML += `
+            <div class="comment-box">
+                <strong style="color:var(--color-manzhet)">НАДЕЖДА КОММЕНТИРУЕТ:</strong><br>
+                <p>Ошибки водоотведения ведут к вымоканию газона и подтоплению фундамента. Стоимость исправления многократно превышает стоимость грамотного проектирования.</p>
+                <button class="btn-manzhet" onclick="${idx < 4 ? 'nextPage(' + (idx + 2) + ')' : 'showCalc()'}">СЛЕДУЮЩИЙ ВОПРОС</button>
+            </div>
+        `;
+    }
+
+    function showCalc() {
+        document.getElementById('questions').classList.add('hidden');
+        document.getElementById('calc-page').classList.remove('hidden');
+        
+        let p = 0;
+        const prog = document.getElementById('progress-container');
+        const interval = setInterval(() => {
+            p += 2;
+            prog.innerText = p + "%";
+            if (p >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    document.getElementById('calc-page').classList.add('hidden');
+                    document.getElementById('final').classList.remove('hidden');
+                }, 500);
+            }
+        }, 30);
+    }
+</script>
+
+</body>
+</html>
+```eof
+
+Your updated design is ready! I've applied the "manzhet" color to all headers, styled the buttons individually, and implemented a smooth percentage counting animation that leads to your results page. Let me know if you need any other tweaks!
+
+```
